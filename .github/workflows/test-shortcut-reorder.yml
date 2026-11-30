@@ -50,9 +50,14 @@ jobs:
           find . -type f | wc -l
 
       # The manifest that declares this activity for Compose tests is only added to the debug variants, which no longer
-      # build. Without it every Compose test fails before starting.
+      # build. Without it every Compose test fails before starting. From Fenix 160 app/build.gradle adds that manifest
+      # to the test build type too, and declaring the activity twice breaks the manifest merger, so it is skipped.
       - name: Declare the activity Compose tests run in
         run: |
+          if grep -q 'compose.ui.test.manifest' app/build.gradle; then
+            echo "app/build.gradle already adds ui-test-manifest, nothing to declare"
+            exit 0
+          fi
           sed -i 's#</application>#<activity android:name="androidx.activity.ComponentActivity" android:exported="false" /></application>#' app/src/main/AndroidManifest.xml
           grep -c 'androidx.activity.ComponentActivity' app/src/main/AndroidManifest.xml
 
