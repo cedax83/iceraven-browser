@@ -31,8 +31,8 @@ internal fun <T> List<T>.withItemMoved(fromIndex: Int, toIndex: Int): List<T> =
     toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
 
 /**
- * Returns a copy of this order where the search engine [oldId] is replaced by [newId], which takes its place. Used
- * when a built-in search engine is edited and replaced by a custom copy.
+ * Returns a copy of this order where the search engine [oldId] is replaced by [newId], which takes its place. Used when
+ * a built-in search engine is edited and replaced by a custom copy.
  */
 internal fun List<String>.withIdReplaced(oldId: String, newId: String): List<String> {
     val index = indexOf(oldId)
@@ -42,8 +42,8 @@ internal fun List<String>.withIdReplaced(oldId: String, newId: String): List<Str
 /**
  * Removes the search engines the user deleted and sorts the others in the [order] they chose.
  *
- * Built-in search engines can't really be removed: hiding one still leaves it among the available search engines.
- * The ones the user deleted are therefore left out by id.
+ * Built-in search engines can't really be removed: hiding one still leaves it among the available search engines. The
+ * ones the user deleted are therefore left out by id.
  */
 internal fun List<SearchEngine>.arrangedForUser(
     order: List<String>,
@@ -55,5 +55,7 @@ internal fun SearchState.manageableSearchEngines(
     order: List<String>,
     deletedIds: Collection<String>,
 ): List<SearchEngine> =
-    (regionSearchEngines + additionalSearchEngines + availableSearchEngines + customSearchEngines)
-        .arrangedForUser(order, deletedIds)
+    (regionSearchEngines + additionalSearchEngines + availableSearchEngines + customSearchEngines).arrangedForUser(
+        order,
+        deletedIds,
+    )

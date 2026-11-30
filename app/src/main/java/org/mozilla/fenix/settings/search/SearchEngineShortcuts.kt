@@ -71,8 +71,8 @@ import org.mozilla.fenix.theme.FirefoxTheme
 /**
  * Top-level UI for search shortcuts settings.
  *
- * Every search engine, the default one included, can be dragged to a new position after a long press. The order is
- * the one of the search engines menu in the address bar.
+ * Every search engine, the default one included, can be dragged to a new position after a long press. The order is the
+ * one of the search engines menu in the address bar.
  *
  * @param categoryTitle is used for displaying a title above the search shortcut list.
  * @param store [BrowserStore] used to listen for changes to [SearchState].
@@ -236,21 +236,21 @@ private fun SearchItem(
         remember(canMoveUp, canMoveDown, moveUpLabel, moveDownLabel) {
             listOfNotNull(
                 CustomAccessibilityAction(label = moveUpLabel) {
-                    currentOnMoveClicked(-1)
-                    true
-                }.takeIf { canMoveUp },
+                        currentOnMoveClicked(-1)
+                        true
+                    }
+                    .takeIf { canMoveUp },
                 CustomAccessibilityAction(label = moveDownLabel) {
-                    currentOnMoveClicked(1)
-                    true
-                }.takeIf { canMoveDown },
+                        currentOnMoveClicked(1)
+                        true
+                    }
+                    .takeIf { canMoveDown },
             )
         }
 
     Row(
         modifier =
-            Modifier.defaultMinSize(minHeight = 56.dp)
-                .padding(start = 4.dp)
-                .semantics { customActions = moveActions },
+            Modifier.defaultMinSize(minHeight = 56.dp).padding(start = 4.dp).semantics { customActions = moveActions }
     ) {
         Checkbox(
             modifier = Modifier.align(Alignment.CenterVertically).testTag(SearchEngineShortcutsTestTag.checkbox(name)),
@@ -302,10 +302,11 @@ private fun SearchItem(
                                     onClick = { onEditEngineClicked(engine) },
                                 ),
                                 MenuItem.TextItem(
-                                    text = Text.Resource(R.string.search_engine_delete),
-                                    level = Level.Critical,
-                                    onClick = { onDeleteEngineClicked(engine) },
-                                ).takeIf { canBeDeleted },
+                                        text = Text.Resource(R.string.search_engine_delete),
+                                        level = Level.Critical,
+                                        onClick = { onDeleteEngineClicked(engine) },
+                                    )
+                                    .takeIf { canBeDeleted },
                             ),
                         expanded = isMenuExpanded.value,
                         modifier = Modifier,
@@ -338,9 +339,7 @@ private fun TextButtonRow(
     onClick: () -> Unit,
     iconContentDescription: String? = null,
 ) {
-    Row(
-        modifier = Modifier.defaultMinSize(minHeight = 56.dp).padding(start = 4.dp).clickable { onClick() },
-    ) {
+    Row(modifier = Modifier.defaultMinSize(minHeight = 56.dp).padding(start = 4.dp).clickable { onClick() }) {
         Spacer(modifier = Modifier.width(68.dp))
 
         Icon(
