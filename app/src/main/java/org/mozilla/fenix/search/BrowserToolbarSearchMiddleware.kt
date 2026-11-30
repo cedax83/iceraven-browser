@@ -380,9 +380,9 @@ class BrowserToolbarSearchMiddleware(
             searchEngine,
             // fork: the search engines follow the order chosen in the settings, without the deleted ones.
             browserStore.state.search.searchEngineShortcuts.arrangedForUser(
-                        settings.searchEnginesUserOrder,
-                        settings.deletedSearchEngineIds,
-                    ),
+                settings.searchEnginesUserOrder,
+                settings.deletedSearchEngineIds,
+            ),
         )
         maybeUpdateAutocompletions(store, store.state.editState.query)
         updateToolbarHint(store, searchEngine)

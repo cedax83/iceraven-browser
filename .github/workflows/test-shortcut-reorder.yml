@@ -111,13 +111,14 @@ jobs:
             app/src/test/java/org/mozilla/fenix/home/topsites/TopSitesOrderTest.kt > ktfmt.diff
           echo "::notice title=ktfmt::$(wc -l < ktfmt.diff) lines of diff"
           # The search engines files are shown in full, so the formatting can be fixed from the annotation.
-          git diff -U0 -- app/src/main/java/org/mozilla/fenix/settings/search app/src/test/java/org/mozilla/fenix/settings/search \
+          # One annotation per file, because a single one gets cut at 6000 characters.
+          for f in $(git diff --name-only -- app/src/main/java/org/mozilla/fenix/settings/search \
+            app/src/test/java/org/mozilla/fenix/settings/search \
             app/src/main/java/org/mozilla/fenix/search/BrowserToolbarSearchMiddleware.kt \
-            app/src/main/java/org/mozilla/fenix/home/toolbar/BrowserToolbarMiddleware.kt > ktfmt-search.diff
-          if [ -s ktfmt-search.diff ]; then
-            msg=$(sed -e 's/%/%25/g' -e 's/::/: :/g' ktfmt-search.diff | awk 'BEGIN{ORS="%0A"} {print}')
-            echo "::warning title=ktfmt search engines::${msg:0:6000}"
-          fi
+            app/src/main/java/org/mozilla/fenix/home/toolbar/BrowserToolbarMiddleware.kt); do
+            msg=$(git diff -U0 -- "$f" | tail -n +5 | sed -e 's/%/%25/g' -e 's/::/: :/g' | awk 'BEGIN{ORS="%0A"} {print}')
+            echo "::warning title=ktfmt $(basename "$f")::${msg:0:6000}"
+          done
           git checkout -- app/src/test/java/org/mozilla/fenix/settings/search
           git checkout -- app/src/main
 

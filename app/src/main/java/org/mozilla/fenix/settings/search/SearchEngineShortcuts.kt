@@ -85,7 +85,7 @@ import org.mozilla.fenix.theme.FirefoxTheme
  * @param onOrderChanged Invoked with the ids of all the search engines each time one of them is moved.
  * @param onRestoreHiddenEnginesClicked Invoked when the user asks to bring back the deleted built-in search engines.
  */
-@Suppress("LongMethod", "LongParameterList")
+@Suppress("LongParameterList")
 @Composable
 fun SearchEngineShortcuts(
     categoryTitle: String,
@@ -214,7 +214,7 @@ private fun Title(title: String) {
     )
 }
 
-@Suppress("LongMethod", "LongParameterList")
+@Suppress("LongParameterList")
 @Composable
 private fun SearchItem(
     engine: SearchEngine,

@@ -15,9 +15,9 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import kotlinx.coroutines.Dispatchers.Main
 import kotlinx.coroutines.launch
+import mozilla.components.browser.icons.IconRequest
 import mozilla.components.browser.state.search.DefaultSearchEngineProvider
 import mozilla.components.browser.state.search.SearchEngine
-import mozilla.components.browser.icons.IconRequest
 import mozilla.components.feature.search.ext.createSearchEngine
 import org.mozilla.fenix.GleanMetrics.Events
 import org.mozilla.fenix.R
@@ -195,11 +195,10 @@ class SaveSearchEngineFragment : Fragment(R.layout.fragment_save_search_engine),
                 )
             val wasDefault = DefaultSearchEngineProvider(store).getDefaultSearchEngine()?.id == original.id
             // Without a saved order the copy would end up last, so the current one is saved first.
+            val deletedIds = settings.deletedSearchEngineIds
             val order =
                 settings.searchEnginesUserOrder.ifEmpty {
-                    store.state.search
-                        .manageableSearchEngines(emptyList(), settings.deletedSearchEngineIds)
-                        .map { it.id }
+                    store.state.search.manageableSearchEngines(emptyList(), deletedIds).map { it.id }
                 }
 
             searchUseCases.addSearchEngine(copy)
@@ -207,7 +206,7 @@ class SaveSearchEngineFragment : Fragment(R.layout.fragment_save_search_engine),
                 searchUseCases.selectSearchEngine(copy)
             }
             searchUseCases.removeSearchEngine(original)
-            settings.deletedSearchEngineIds = settings.deletedSearchEngineIds + original.id
+            settings.deletedSearchEngineIds = deletedIds + original.id
             settings.searchEnginesUserOrder = order.withIdReplaced(original.id, copy.id)
 
             findNavController().popBackStack()
