@@ -45,7 +45,7 @@ jobs:
         run: |
           cd app/src/test/java/org/mozilla/fenix
           find . -name '*.kt' -not -path './helpers/*' -not -path './home/topsites/*' \
-            -not -path './home/SessionControlInteractorTest.kt' \
+            -not -path './home/SessionControlInteractorTest.kt' -not -path './settings/search/*' \
             -not -path './components/menu/fake/*' -delete
           find . -type f | wc -l
 
@@ -73,6 +73,7 @@ jobs:
           ./gradlew app:testForkReleaseUnitTest -PtestBuildType=forkRelease --no-daemon --continue \
             --tests 'org.mozilla.fenix.home.topsites.*' \
             --tests 'org.mozilla.fenix.home.SessionControlInteractorTest' \
+            --tests 'org.mozilla.fenix.settings.search.*' \
             2>&1 | tee gradle.log || {
             bash .github/report-gradle-failure.sh gradle.log
             exit 1
@@ -109,6 +110,15 @@ jobs:
           git diff -- app/src/main/java/org/mozilla/fenix/home/topsites app/src/test/java/org/mozilla/fenix/home/topsites/TopSitesReorderTest.kt \
             app/src/test/java/org/mozilla/fenix/home/topsites/TopSitesOrderTest.kt > ktfmt.diff
           echo "::notice title=ktfmt::$(wc -l < ktfmt.diff) lines of diff"
+          # The search engines files are shown in full, so the formatting can be fixed from the annotation.
+          git diff -U0 -- app/src/main/java/org/mozilla/fenix/settings/search app/src/test/java/org/mozilla/fenix/settings/search \
+            app/src/main/java/org/mozilla/fenix/search/BrowserToolbarSearchMiddleware.kt \
+            app/src/main/java/org/mozilla/fenix/home/toolbar/BrowserToolbarMiddleware.kt > ktfmt-search.diff
+          if [ -s ktfmt-search.diff ]; then
+            msg=$(sed -e 's/%/%25/g' -e 's/::/: :/g' ktfmt-search.diff | awk 'BEGIN{ORS="%0A"} {print}')
+            echo "::warning title=ktfmt search engines::${msg:0:6000}"
+          fi
+          git checkout -- app/src/test/java/org/mozilla/fenix/settings/search
           git checkout -- app/src/main
 
       - name: Detekt
@@ -116,7 +126,7 @@ jobs:
         shell: bash
         run: |
           ./gradlew app:detekt --no-daemon > detekt.log 2>&1 || bash .github/report-gradle-failure.sh detekt.log
-          grep -E "TopSite|Shortcuts|topsites/|utils/Settings.kt|Components.kt" detekt.log | sed -e 's/%/%25/g' -e 's/::/: :/g' | head -25 > detekt.txt || true
+          grep -E "TopSite|Shortcuts|topsites/|settings/search/|BrowserToolbar(Search)?Middleware.kt|utils/Settings.kt|Components.kt" detekt.log | sed -e 's/%/%25/g' -e 's/::/: :/g' | head -25 > detekt.txt || true
           echo "::notice title=detekt::$(grep -cE 'detekt|\.kt:[0-9]+' detekt.log) lines, $(wc -l < detekt.txt) about these files"
           msg=$(awk 'BEGIN{ORS="%0A"} {print}' detekt.txt)
           [ -s detekt.txt ] && echo "::warning title=detekt::${msg:0:6000}"
