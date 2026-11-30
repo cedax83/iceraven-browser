@@ -1622,6 +1622,10 @@
   <string name="custom_accessibility_action_reorder_shortcut_right">Move shortcut right</string>
   <!-- Custom accessibility action to move a homepage shortcut down rather than dragging. -->
   <string name="custom_accessibility_action_reorder_shortcut_down">Move shortcut down</string>
+  <!-- Custom accessibility action to move a search engine up in the list of search engines rather than dragging. -->
+  <string name="custom_accessibility_action_reorder_search_engine_up">Move search engine up</string>
+  <!-- Custom accessibility action to move a search engine down in the list of search engines rather than dragging. -->
+  <string name="custom_accessibility_action_reorder_search_engine_down">Move search engine down</string>
 
 
   <!-- Color labels for tab groups, used for accessibility and selection UI. -->
@@ -3132,6 +3136,8 @@
     <string name="search_engine_edit">Edit</string>
     <!-- Text for the menu button to delete a search engine -->
     <string name="search_engine_delete">Delete</string>
+    <!-- Button in the search engines settings that brings back the built-in search engines the user deleted -->
+    <string name="search_engine_restore_hidden">Restore deleted search engines</string>
 
     <!-- Label for the TextField in which user enters custom search engine name -->
     <string name="search_add_custom_engine_name_label">Name</string>

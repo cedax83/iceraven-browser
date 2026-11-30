@@ -109,6 +109,7 @@ import org.mozilla.fenix.search.SearchSelectorEvents.SearchSelectorItemClicked
 import org.mozilla.fenix.search.SearchSelectorEvents.SearchSettingsItemClicked
 import org.mozilla.fenix.search.ext.searchEngineShortcuts
 import org.mozilla.fenix.settings.SupportUtils
+import org.mozilla.fenix.settings.search.arrangedForUser
 import org.mozilla.fenix.telemetry.ACTION_CLEAR_CLICKED
 import org.mozilla.fenix.telemetry.ACTION_MICROPHONE_CLICKED
 import org.mozilla.fenix.telemetry.ACTION_SEARCH_ENGINE_SELECTOR_CLICKED
@@ -374,7 +375,15 @@ class BrowserToolbarSearchMiddleware(
         store: Store<BrowserToolbarState, BrowserToolbarAction>,
         searchEngine: SearchEngine?,
     ) {
-        updateSearchSelectorMenu(store, searchEngine, browserStore.state.search.searchEngineShortcuts)
+        updateSearchSelectorMenu(
+            store,
+            searchEngine,
+            // fork: the search engines follow the order chosen in the settings, without the deleted ones.
+            browserStore.state.search.searchEngineShortcuts.arrangedForUser(
+                        settings.searchEnginesUserOrder,
+                        settings.deletedSearchEngineIds,
+                    ),
+        )
         maybeUpdateAutocompletions(store, store.state.editState.query)
         updateToolbarHint(store, searchEngine)
     }

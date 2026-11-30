@@ -2272,6 +2272,43 @@ class Settings(
             topSitesUserOrderJson = JSONArray(value).toString()
         }
 
+    private var searchEnginesUserOrderJson by
+        stringPreference(
+            key = appContext.getPreferenceKey(R.string.pref_key_search_engines_user_order),
+            default = "",
+        )
+
+    /** The ids of the search engines in the order the user arranged them, empty if they never did. */
+    var searchEnginesUserOrder: List<String>
+        get() = searchEnginesUserOrderJson.toStringList()
+        set(value) {
+            searchEnginesUserOrderJson = JSONArray(value).toString()
+        }
+
+    private var deletedSearchEngineIdsJson by
+        stringPreference(
+            key = appContext.getPreferenceKey(R.string.pref_key_deleted_search_engine_ids),
+            default = "",
+        )
+
+    /** The ids of the built-in search engines the user deleted, which stay out of the lists until restored. */
+    var deletedSearchEngineIds: List<String>
+        get() = deletedSearchEngineIdsJson.toStringList()
+        set(value) {
+            deletedSearchEngineIdsJson = JSONArray(value).toString()
+        }
+
+    private fun String.toStringList(): List<String> {
+        if (isEmpty()) return emptyList()
+
+        return try {
+            val items = JSONArray(this)
+            List(items.length()) { items.getString(it) }
+        } catch (e: JSONException) {
+            emptyList()
+        }
+    }
+
     var openTabsCount by
         intPreference(
             appContext.getPreferenceKey(R.string.pref_key_open_tabs_count),

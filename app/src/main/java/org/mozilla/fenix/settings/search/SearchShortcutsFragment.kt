@@ -7,6 +7,10 @@ package org.mozilla.fenix.settings.search
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.fragment.app.Fragment
 import androidx.fragment.compose.content
 import androidx.navigation.fragment.findNavController
@@ -28,9 +32,15 @@ class SearchShortcutsFragment : Fragment(), SystemInsetsPaddedFragment {
         savedInstanceState: Bundle?,
     ) = content {
         FirefoxTheme {
+            val settings = requireComponents.settings
+            var userOrder by remember { mutableStateOf(settings.searchEnginesUserOrder) }
+            var deletedIds by remember { mutableStateOf(settings.deletedSearchEngineIds) }
+
             SearchEngineShortcuts(
                 getString(R.string.preferences_category_engines_in_search_menu),
                 requireComponents.core.store,
+                userOrder = userOrder,
+                deletedIds = deletedIds,
                 onEditEngineClicked = {
                     navigateToSaveEngineFragment(it)
                 },
@@ -44,11 +54,26 @@ class SearchShortcutsFragment : Fragment(), SystemInsetsPaddedFragment {
                             isEnabled,
                         )
                 },
-                onDeleteEngineClicked = {
-                    requireContext().components.useCases.searchUseCases.removeSearchEngine(it)
+                onDeleteEngineClicked = { engine ->
+                    requireContext().components.useCases.searchUseCases.removeSearchEngine(engine)
+                    // fork: a built-in search engine stays among the available ones once removed, so it is
+                    // also left out by id until the deleted search engines are restored.
+                    if (engine.type != SearchEngine.Type.CUSTOM) {
+                        deletedIds = deletedIds + engine.id
+                        settings.deletedSearchEngineIds = deletedIds
+                    }
                 },
                 onAddEngineClicked = {
                     navigateToSaveEngineFragment()
+                },
+                onOrderChanged = { order ->
+                    settings.searchEnginesUserOrder = order
+                    userOrder = order
+                },
+                onRestoreHiddenEnginesClicked = {
+                    requireComponents.useCases.searchUseCases.restoreHiddenSearchEngines()
+                    deletedIds = emptyList()
+                    settings.deletedSearchEngineIds = deletedIds
                 },
             )
         }

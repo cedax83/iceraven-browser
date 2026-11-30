@@ -3398,6 +3398,9 @@
   <string name="search_engine_edit">Modifica</string>
   <!-- Text for the menu button to delete a search engine -->
   <string name="search_engine_delete">Elimina</string>
+  <string name="search_engine_restore_hidden">Ripristina i motori di ricerca eliminati</string>
+  <string name="custom_accessibility_action_reorder_search_engine_up">Sposta il motore di ricerca su</string>
+  <string name="custom_accessibility_action_reorder_search_engine_down">Sposta il motore di ricerca giù</string>
   <!-- Label for the TextField in which user enters custom search engine name -->
   <string name="search_add_custom_engine_name_label">Nome</string>
   <!-- Placeholder text shown in the Search Engine Name text field before a user enters text -->

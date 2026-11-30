@@ -8,12 +8,15 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import kotlinx.coroutines.Dispatchers.Main
 import kotlinx.coroutines.launch
+import mozilla.components.browser.state.search.DefaultSearchEngineProvider
+import mozilla.components.browser.state.search.SearchEngine
 import mozilla.components.browser.icons.IconRequest
 import mozilla.components.feature.search.ext.createSearchEngine
 import org.mozilla.fenix.GleanMetrics.Events
@@ -30,8 +33,9 @@ import org.mozilla.fenix.settings.SupportUtils
 class SaveSearchEngineFragment : Fragment(R.layout.fragment_save_search_engine), SystemInsetsPaddedFragment {
 
     private val args by navArgs<SaveSearchEngineFragmentArgs>()
+    // fork: built-in search engines can be edited too, see saveBuiltInEngineCopy.
     private val searchEngine by lazy {
-        requireComponents.core.store.state.search.customSearchEngines.find { engine ->
+        requireComponents.core.store.state.search.manageableSearchEngines(emptyList(), emptyList()).find { engine ->
             engine.id == args.searchEngineIdentifier
         }
     }
@@ -126,6 +130,12 @@ class SaveSearchEngineFragment : Fragment(R.layout.fragment_save_search_engine),
             return
         }
 
+        val originalEngine = searchEngine
+        if (originalEngine != null && originalEngine.type != SearchEngine.Type.CUSTOM) {
+            saveBuiltInEngineCopy(originalEngine, name, searchString, suggestString)
+            return
+        }
+
         viewLifecycleOwner.lifecycleScope.launch(Main) {
             val update =
                 searchEngine?.copy(
@@ -145,6 +155,60 @@ class SaveSearchEngineFragment : Fragment(R.layout.fragment_save_search_engine),
                     }
 
             requireComponents.useCases.searchUseCases.addSearchEngine(update)
+
+            findNavController().popBackStack()
+        }
+    }
+
+    /**
+     * Built-in search engines can't be changed, so an edited one is replaced by a custom copy: the copy takes its place
+     * in the user's order and, if it was the default search engine, becomes the default. The original is deleted like
+     * any built-in search engine, and comes back if the deleted search engines are restored.
+     */
+    private fun saveBuiltInEngineCopy(
+        original: SearchEngine,
+        name: String,
+        searchString: String,
+        suggestString: String,
+    ) {
+        val components = requireComponents
+        val store = components.core.store
+        val searchUseCases = components.useCases.searchUseCases
+        val settings = components.settings
+
+        viewLifecycleOwner.lifecycleScope.launch(Main) {
+            val searchUrl = searchString.toSearchUrl()
+            // Keep the built-in icon while the search engine stays on the same site.
+            val icon =
+                if (searchUrl.toUri().host == original.resultUrls.firstOrNull()?.toUri()?.host) {
+                    original.icon
+                } else {
+                    components.core.icons.loadIcon(IconRequest(searchString)).await().bitmap
+                }
+            val copy =
+                createSearchEngine(
+                    name,
+                    searchUrl,
+                    icon,
+                    suggestUrl = suggestString.toSearchUrl().takeIf { suggestString.isNotBlank() },
+                    isGeneral = original.isGeneral,
+                )
+            val wasDefault = DefaultSearchEngineProvider(store).getDefaultSearchEngine()?.id == original.id
+            // Without a saved order the copy would end up last, so the current one is saved first.
+            val order =
+                settings.searchEnginesUserOrder.ifEmpty {
+                    store.state.search
+                        .manageableSearchEngines(emptyList(), settings.deletedSearchEngineIds)
+                        .map { it.id }
+                }
+
+            searchUseCases.addSearchEngine(copy)
+            if (wasDefault) {
+                searchUseCases.selectSearchEngine(copy)
+            }
+            searchUseCases.removeSearchEngine(original)
+            settings.deletedSearchEngineIds = settings.deletedSearchEngineIds + original.id
+            settings.searchEnginesUserOrder = order.withIdReplaced(original.id, copy.id)
 
             findNavController().popBackStack()
         }

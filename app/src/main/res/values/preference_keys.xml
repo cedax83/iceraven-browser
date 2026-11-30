@@ -403,6 +403,8 @@
     <!-- Whether or not the sponsored shortcuts are shown along with the top recent sites shortcuts -->
     <string name="pref_key_enable_contile" translatable="false">pref_key_enable_contile</string>
     <string name="pref_key_top_sites_user_order" translatable="false">pref_key_top_sites_user_order</string>
+    <string name="pref_key_search_engines_user_order" translatable="false">pref_key_search_engines_user_order</string>
+    <string name="pref_key_deleted_search_engine_ids" translatable="false">pref_key_deleted_search_engine_ids</string>
     <!-- Query containing the search parameters to be hidden from the top frecent sites  -->
     <string name="pref_key_frecency_filter_query" translatable="false">pref_key_frecency_filter_query</string>
     <!-- Whether or not the sponsored tiles should be shown to user. -->

@@ -97,6 +97,7 @@ import org.mozilla.fenix.nimbus.FxNimbus
 import org.mozilla.fenix.search.BrowserToolbarSearchMiddleware
 import org.mozilla.fenix.search.ext.searchEngineShortcuts
 import org.mozilla.fenix.settings.ShortcutType
+import org.mozilla.fenix.settings.search.arrangedForUser
 import org.mozilla.fenix.tabstray.redux.state.Page
 import org.mozilla.fenix.translations.TranslationsEnabledSettings
 import org.mozilla.fenix.utils.Settings
@@ -417,7 +418,12 @@ class BrowserToolbarMiddleware(
         return listOfNotNull(
             BrowserToolbarSearchMiddleware.buildSearchSelector(
                 selectedSearchEngine = selectedSearchEngine,
-                searchEngineShortcuts = browserStore.state.search.searchEngineShortcuts,
+                // fork: the search engines follow the order chosen in the settings, without the deleted ones.
+                searchEngineShortcuts =
+                    browserStore.state.search.searchEngineShortcuts.arrangedForUser(
+                        settings.searchEnginesUserOrder,
+                        settings.deletedSearchEngineIds,
+                    ),
                 resources = uiContext.resources,
             )
         )
