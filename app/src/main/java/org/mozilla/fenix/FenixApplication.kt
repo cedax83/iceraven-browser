@@ -22,6 +22,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
+import androidx.core.os.UserManagerCompat
 import androidx.emoji2.text.DefaultEmojiCompatConfig
 import androidx.emoji2.text.EmojiCompat
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -152,6 +153,8 @@ import org.mozilla.fenix.theme.ThemeProvider
 import org.mozilla.fenix.utils.Settings
 import org.mozilla.fenix.utils.isLargeScreenSize
 import org.mozilla.fenix.wallpapers.Wallpaper
+import org.mozilla.fenix.widget.SearchWidgets
+import org.mozilla.fenix.widget.glance.SearchBarWidgetPreviews
 
 private const val RAM_THRESHOLD_MEGABYTES = 1024
 private const val BYTES_TO_MEGABYTES_CONVERSION = 1024.0 * 1024.0
@@ -507,6 +510,7 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
         queueNimbusFetchInForeground(queue)
         queueDownloadWallpapers(queue)
         queueUpdateAutofillServiceState(queue)
+        queuePublishSearchBarWidgetPreviews(queue)
 
         if (components.settings.enableFxSuggest) {
             queueSuggestIngest(queue)
@@ -631,6 +635,13 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
         runOnVisualCompleteness(queue) {
             applicationScope.launch(ioDispatcher) {
                 updateAutofillServiceState()
+            }
+        }
+
+    private fun queuePublishSearchBarWidgetPreviews(queue: RunWhenReadyQueue) =
+        runOnVisualCompleteness(queue) {
+            applicationScope.launch(ioDispatcher) {
+                SearchBarWidgetPreviews.publishIfNeeded(this@FenixApplication)
             }
         }
 
@@ -820,7 +831,10 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
      * [the Phabricator discussion](https://phabricator.services.mozilla.com/D326554#inline-1746839) for details.
      */
     fun maybeReconcileOnboardingCompletionState() {
-        if (components.fenixOnboarding.userHasBeenOnboarded()) {
+        if (
+            components.settings.migrateOnboardingStateFeatureEnabled &&
+                components.fenixOnboarding.userHasBeenOnboarded()
+        ) {
             components.settings.reconcileOnboardingCompletionState()
         }
     }
@@ -1014,6 +1028,7 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
             adjustNetwork.set(settings.adjustNetwork)
 
             settings.migrateSearchWidgetInstalledPrefIfNeeded()
+            SearchWidgets.syncInstalledState(applicationContext, settings)
             searchWidgetInstalled.set(settings.searchWidgetInstalled)
 
             val openTabsCount = settings.openTabsCount
@@ -1339,6 +1354,11 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
         get() =
             Builder()
                 .setMinimumLoggingLevel(INFO)
+                .setInitializationExceptionHandler { throwable ->
+                    if (UserManagerCompat.isUserUnlocked(this)) {
+                        throw throwable
+                    }
+                }
                 .setWorkerFactory(
                     DelegatingWorkerFactory().apply {
                         addFactory(
