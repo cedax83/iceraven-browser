@@ -1,6 +1,7 @@
-# Builds a personal Iceraven APK from the shortcut-reorder branch of a fork.
+# Builds Icewalrus, a personal Iceraven APK, from the shortcut-reorder branch of a fork.
 #
-# It installs next to the official app instead of replacing it, so nothing is lost while testing.
+# It installs next to the official app instead of replacing it. Only the name shown to the user is Icewalrus: the package
+# stays io.github.forkmaintainers.iceraven.custom, so new builds install over the old ones and keep their data.
 #
 # Without any setup every build is signed with a new temporary key, which is fine for testing but means each new build
 # has to be uninstalled and installed again. To be able to update in place, add these repository secrets:
@@ -43,8 +44,9 @@ jobs:
       - name: Install Android SDK with pieces Gradle skips
         run: ./automation/iceraven/install-sdk.sh
 
+      # The same as the release tag, so that apps like Obtainium match the installed version with the release.
       - name: Create version name
-        run: echo "VERSION_NAME=$(git describe --tags HEAD 2>/dev/null || echo "$(cat version.txt)-custom")" >> $GITHUB_ENV
+        run: echo "VERSION_NAME=icewalrus-${GITHUB_RUN_NUMBER}" >> $GITHUB_ENV
 
       - name: Patch on the fly
         run: |
@@ -57,10 +59,15 @@ jobs:
           sed -i 's/io.github.forkmaintainers.iceraven.sharedID/io.github.forkmaintainers.iceraven.custom.sharedID/' app/build.gradle
           grep -q 'applicationIdSuffix ".iceraven.custom"' app/build.gradle
 
+      # The app is called Icewalrus everywhere, to tell it apart from the official Iceraven.
       - name: Replace strings
         run: |
           sed -i 's/Firefox/Iceraven/g' app/src/*/res/values*/*strings.xml
-          sed -i '/about_content/s/Mozilla/@forkmaintainers/' app/src/*/res/values*/*strings.xml
+          sed -i 's/Iceraven/Icewalrus/g' app/src/*/res/values*/*strings.xml
+          sed -i '/about_content/s/Mozilla/cedax83, based on Iceraven by @forkmaintainers/' app/src/main/res/values/strings.xml
+          sed -i '/about_content/s/Mozilla/cedax83, basato su Iceraven di @forkmaintainers/' app/src/main/res/values-it/strings.xml
+          sed -i '/about_content/s/Mozilla/cedax83 (Iceraven, @forkmaintainers)/' app/src/*/res/values*/*strings.xml
+          grep -q '>Icewalrus<' app/src/forkRelease/res/values/static_strings.xml
           sed -i '/<string name="trackers_blocked_panel_categorical_num_trackers_blocked">/s/%s/%1$s/g; /<string name="trackers_blocked_panel_categorical_num_trackers_blocked">/s/%d/%2$d/g' app/src/*/res/values*/*strings.xml
 
       - name: Setup Gradle
@@ -125,13 +132,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="custom-${GITHUB_RUN_NUMBER}"
-          apk="$RUNNER_TEMP/iceraven-custom-arm64-v8a.apk"
+          tag="icewalrus-${GITHUB_RUN_NUMBER}"
+          apk="$RUNNER_TEMP/icewalrus-arm64-v8a.apk"
           cp gradle/build/app/outputs/apk/forkRelease/app-arm64-v8a-forkRelease.apk "$apk"
-          gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
-            --title "Iceraven riordino scorciatoie (${GITHUB_RUN_NUMBER})" \
-            --notes "Build personale dal ramo shortcut-reorder, versione ${VERSION_NAME}. Si installa accanto a Iceraven ufficiale."
+          gh release create "$tag" "$apk" --target "$GITHUB_SHA" --latest \
+            --title "Icewalrus ${GITHUB_RUN_NUMBER}" \
+            --notes "Icewalrus: Iceraven personale dal ramo shortcut-reorder, versione ${VERSION_NAME}. Si installa accanto a Iceraven ufficiale e sopra le build precedenti (pacchetto io.github.forkmaintainers.iceraven.custom)."
           gh release delete ci-results --yes --cleanup-tag || true
-          gh release list --limit 50 --json tagName --jq '.[].tagName' | { grep '^custom-' || true; } | { grep -vx "$tag" || true; } | while read -r old; do
+          gh release list --limit 50 --json tagName --jq '.[].tagName' | { grep -E '^(custom|icewalrus)-' || true; } | { grep -vx "$tag" || true; } | while read -r old; do
             gh release delete "$old" --yes --cleanup-tag
           done
