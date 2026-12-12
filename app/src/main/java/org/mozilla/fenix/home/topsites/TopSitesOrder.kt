@@ -9,11 +9,13 @@ import mozilla.components.feature.top.sites.TopSite
 /**
  * Whether this top site is stored as a pinned shortcut, and therefore keeps the position the user gives it.
  *
- * A [TopSite.Default] with no creation date is a backfill from the default top sites provider rather than a stored
- * shortcut, so like a [TopSite.Frecent] it can disappear or change position on its own.
+ * Besides the shortcuts pinned by the user, the default top sites held in the pinned sites storage are stored too: a
+ * [TopSite.DefaultPinned], or a [TopSite.Default] with a creation date. A [TopSite.Default] with no creation date is a
+ * backfill from the default top sites provider rather than a stored shortcut, so like a [TopSite.Frecent] it can
+ * disappear or change position on its own.
  */
 internal fun TopSite.isPinnedShortcut(): Boolean =
-    this is TopSite.Pinned || (this is TopSite.Default && createdAt != null)
+    this is TopSite.Pinned || this is TopSite.DefaultPinned || (this is TopSite.Default && createdAt != null)
 
 /**
  * Sorts the pinned shortcuts in the [order] chosen by the user, given as a list of URLs.

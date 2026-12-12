@@ -18,6 +18,7 @@ class TopSitesOrderTest {
     private val storedDefault = TopSite.Default(9, "d", "https://d", 1L)
     private val frecent = TopSite.Frecent(null, "f", "https://f", null)
     private val backfill = TopSite.Default(9, "g", "https://g", null)
+    private val defaultPinned = TopSite.DefaultPinned(8, "w", "https://w", 1L)
 
     private fun pinned(name: String) = TopSite.Pinned(name.hashCode().toLong(), name, "https://$name", 1L)
 
@@ -64,6 +65,18 @@ class TopSitesOrderTest {
             listOf(pinnedB, pinnedA, duplicate),
             sites.applyUserOrder(listOf("https://b", "https://a", "https://a")),
         )
+    }
+
+    @Test
+    fun `GIVEN a pinned default top site THEN it is a pinned shortcut that follows the order`() {
+        val sites = listOf(provided, pinnedA, defaultPinned, frecent, backfill)
+
+        assertTrue(defaultPinned.isPinnedShortcut())
+        assertEquals(
+            listOf(provided, defaultPinned, pinnedA, frecent, backfill),
+            sites.applyUserOrder(listOf("https://w", "https://a")),
+        )
+        assertEquals(1..2, sites.reorderRange(2))
     }
 
     @Test
