@@ -58,6 +58,11 @@ jobs:
           sed -i 's/applicationIdSuffix ".iceraven"$/applicationIdSuffix ".iceraven.custom"/' app/build.gradle
           sed -i 's/io.github.forkmaintainers.iceraven.sharedID/io.github.forkmaintainers.iceraven.custom.sharedID/' app/build.gradle
           grep -q 'applicationIdSuffix ".iceraven.custom"' app/build.gradle
+          # The launcher shortcuts (new tab, new private tab) name the package explicitly: without this they open the
+          # official Iceraven, or fail with "app not installed" when it is missing.
+          sed -i 's/android:targetPackage="io.github.forkmaintainers.iceraven"/android:targetPackage="io.github.forkmaintainers.iceraven.custom"/' app/src/forkRelease/res/xml/shortcuts.xml
+          if grep -q 'android:targetPackage="io.github.forkmaintainers.iceraven"' app/src/forkRelease/res/xml/shortcuts.xml; then exit 1; fi
+          grep -q 'android:targetPackage="io.github.forkmaintainers.iceraven.custom"' app/src/forkRelease/res/xml/shortcuts.xml
 
       # The app is called Icewalrus everywhere, to tell it apart from the official Iceraven.
       - name: Replace strings
